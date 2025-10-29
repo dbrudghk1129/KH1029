@@ -9,7 +9,8 @@ import type {
 } from '@/types';
 
 // API 기본 설정
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+// TODO: refine types later
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string) || 'http://localhost:3000/api';
 
 class ApiService {
   private client: AxiosInstance;

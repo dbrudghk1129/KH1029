@@ -4,15 +4,17 @@
  */
 
 import axios, { AxiosInstance } from 'axios';
+// TODO: refine types later
 import type {
-  ApprovalLineQuery,
+  // ApprovalLineQuery, // not exported
   ApprovalLineResponse,
   ApiResponse,
 } from '@/types/expense';
 
-const APPROVAL_ADMIN_URL = import.meta.env.VITE_APPROVAL_ADMIN_URL || 'http://localhost:3000/api';
-const APPROVAL_ADMIN_TOKEN = import.meta.env.VITE_APPROVAL_ADMIN_TOKEN || '';
-const USE_MOCK = import.meta.env.VITE_USE_MOCK_API === 'true';
+// TODO: refine types later
+const APPROVAL_ADMIN_URL = (import.meta.env.VITE_APPROVAL_ADMIN_URL as string) || 'http://localhost:3000/api';
+const APPROVAL_ADMIN_TOKEN = (import.meta.env.VITE_APPROVAL_ADMIN_TOKEN as string) || '';
+const USE_MOCK = (import.meta.env.VITE_USE_MOCK_API as string) === 'true';
 
 class ApprovalAdminService {
   private client: AxiosInstance;

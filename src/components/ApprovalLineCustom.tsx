@@ -126,9 +126,10 @@ export const ApprovalLineCustom: React.FC = () => {
     // 실제로는 라우팅 처리
   };
 
-  const handleShowWizard = () => {
-    alert('결재 마법사 기능은 준비 중입니다.');
-  };
+  // TODO: refine types later
+  // const handleShowWizard = () => {
+  //   alert('결재 마법사 기능은 준비 중입니다.');
+  // };
 
   return (
     <div className="flex min-h-screen">
@@ -161,13 +162,12 @@ export const ApprovalLineCustom: React.FC = () => {
           onChange={setConditionGroups}
         />
 
+        {/* TODO: refine types later */}
         <ApprovalStepSection
-          approvalSteps={approvalSteps}
           approvalLine={approvalLine}
           exceptUsers={exceptUsers}
           onApprovalLineChange={setApprovalLine}
           onExceptUsersChange={setExceptUsers}
-          onShowWizard={handleShowWizard}
         />
 
         <AdditionalOptionsSection

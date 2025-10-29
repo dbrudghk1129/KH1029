@@ -1,6 +1,8 @@
 // 비용 요청 포털 타입 정의
 
+// TODO: refine types later
 export type RequestType =
+  | 'pre_purchase'      // 사전: 구매 요청
   | 'pre_contract'      // 사전: 계약 요청
   | 'pre_budget'        // 사전: 예산 조정 요청
   | 'post_payment'      // 사후: 지급 요청 (계약 연계)

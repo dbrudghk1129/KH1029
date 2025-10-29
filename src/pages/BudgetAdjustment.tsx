@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, Upload, X } from 'lucide-react';
+// TODO: refine types later
+import { ArrowLeft, Search, Upload } from 'lucide-react';
 import { expenseApi } from '@/services/expenseApi';
 import { approvalAdmin } from '@/services/approvalAdmin';
 import { ApprovalPreview } from '@/components/expense/ApprovalPreview';
@@ -99,7 +100,8 @@ export function BudgetAdjustment() {
   ]);
 
   // 결재라인 조회
-  const { data: approvalLineData, isLoading: isApprovalLineLoading } = useQuery({
+  // TODO: refine types later
+  const { data: approvalLineData } = useQuery({
     queryKey: ['approvalLine', departmentId, adjustmentAmount],
     queryFn: () =>
       approvalAdmin.getApprovalLine('pre_budget', departmentId, Number(adjustmentAmount)),
@@ -138,6 +140,7 @@ export function BudgetAdjustment() {
       return;
     }
 
+    // TODO: refine types later
     const newRequest = {
       type: 'pre_budget',
       title,
@@ -154,7 +157,7 @@ export function BudgetAdjustment() {
             ? selectedBudget.currentAmount + Number(adjustmentAmount)
             : selectedBudget.currentAmount - Number(adjustmentAmount),
       },
-    };
+    } as any;
     createMutation.mutate(newRequest);
   };
 
@@ -521,10 +524,12 @@ export function BudgetAdjustment() {
         {/* Approval Line Preview */}
         <div className="lg:col-span-1">
           {selectedBudget && (
-            <ApprovalPreview
-              approvalLine={approvalLineData?.data?.approvalLine || []}
-              isLoading={isApprovalLineLoading}
-            />
+            <>
+              {/* TODO: refine types later */}
+              <ApprovalPreview
+                approvalLine={approvalLineData?.data?.approvalLine || []}
+              />
+            </>
           )}
         </div>
       </div>

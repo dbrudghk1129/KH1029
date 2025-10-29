@@ -120,6 +120,7 @@ export function RequestDetail() {
       </div>
 
       {/* Tabs */}
+      {/* TODO: refine types later */}
       {(request.type === 'pre_purchase' || request.type === 'pre_contract') && (
         <div className="border-b border-gray-200 mb-6">
           <nav className="flex gap-8">

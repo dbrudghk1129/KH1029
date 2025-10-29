@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CreditCard, Plus, Trash2, Users, Building2 } from 'lucide-react';
+// TODO: refine types later
+import { ArrowLeft, CreditCard, Plus, Users, Building2 } from 'lucide-react';
 
 interface Budget {
   id: string;

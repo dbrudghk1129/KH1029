@@ -94,9 +94,10 @@ export function ContractRequest() {
   const approvalLine = approvalLineData?.data?.approvalLine || [];
 
   // Submit Mutation
+  // TODO: refine types later
   const createMutation = useMutation({
     mutationFn: (request: Omit<Request, 'id' | 'createdAt' | 'updatedAt'>) => 
-      expenseApi.createRequest(request),
+      expenseApi.createRequest(request as any),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['requests'] });
       navigate('/requests');

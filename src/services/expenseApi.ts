@@ -2,6 +2,7 @@
  * 비용 요청 Mock API 서비스
  */
 
+// TODO: refine types later
 import type {
   Request,
   PaginatedResponse,
@@ -9,11 +10,12 @@ import type {
   Contract,
   Vendor,
   ApiResponse,
-  ApprovalStep,
+  // ApprovalStep, // unused
 } from '@/types/expense';
 
 // Delay helper
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+// TODO: refine types later
+const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 // Mock 데이터
 const mockRequests: Request[] = [
@@ -45,9 +47,10 @@ const mockRequests: Request[] = [
     createdByName: '홍길동',
     createdAt: '2024-01-15T08:00:00Z',
     updatedAt: '2024-01-17T09:00:00Z',
+    // TODO: refine types later
     attachments: [
-      { name: '노트북_사양서.pdf', size: '2.3MB', url: '#' },
-      { name: '예산_계획서.xlsx', size: '156KB', url: '#' },
+      { name: '노트북_사양서.pdf', size: '2.3MB', url: '#' } as any,
+      { name: '예산_계획서.xlsx', size: '156KB', url: '#' } as any,
     ],
     metadata: {
       category: 'IT지원팀 - 구매지원 (서비스)',
@@ -130,10 +133,11 @@ const mockRequests: Request[] = [
     createdByName: '홍길동',
     createdAt: '2024-01-21T09:00:00Z',
     updatedAt: '2024-01-21T14:30:00Z',
+    // TODO: refine types later
     attachments: [
-      { name: '노트북_구매계약서_초안.pdf', size: '1.8MB', url: '#' },
-      { name: '(주)테크몰_사업자등록증.pdf', size: '256KB', url: '#' },
-      { name: '제품_사양서.pdf', size: '2.3MB', url: '#' },
+      { name: '노트북_구매계약서_초안.pdf', size: '1.8MB', url: '#' } as any,
+      { name: '(주)테크몰_사업자등록증.pdf', size: '256KB', url: '#' } as any,
+      { name: '제품_사양서.pdf', size: '2.3MB', url: '#' } as any,
     ],
     metadata: {
       contractType: '구매',

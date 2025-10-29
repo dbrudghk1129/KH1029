@@ -1,23 +1,24 @@
-import React, { useState } from 'react';
-import type { ApprovalStep } from '@/types';
+import { useState } from 'react';
+// TODO: refine types later
+// import type { ApprovalStep } from '@/types';
 import { ApprovalLineChipInput } from './ApprovalLineChipInput';
 
 interface ApprovalStepSectionProps {
-  approvalSteps: ApprovalStep[];
+  // approvalSteps: ApprovalStep[]; // TODO: refine types later - unused
   approvalLine: string;
   exceptUsers: string;
   onApprovalLineChange: (value: string) => void;
   onExceptUsersChange: (value: string) => void;
-  onShowWizard: () => void;
+  // onShowWizard: () => void; // TODO: refine types later - unused
 }
 
 export const ApprovalStepSection: React.FC<ApprovalStepSectionProps> = ({
-  approvalSteps,
+  // approvalSteps, // TODO: refine types later - unused
   approvalLine,
   exceptUsers,
   onApprovalLineChange,
   onExceptUsersChange,
-  onShowWizard,
+  // onShowWizard, // TODO: refine types later - unused
 }) => {
   // 승인 라인을 칩 배열로 관리
   const [approvalLineChips, setApprovalLineChips] = useState<string[]>(
