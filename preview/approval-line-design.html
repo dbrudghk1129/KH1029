@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>결재라인 커스텀 설정 - Neo-Accounting (Design Preview)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 240px;
+            background-color: #fff;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 20px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #E3002B;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-menu li:hover {
+            background-color: #f9f9f9;
+        }
+
+        .sidebar-menu li.active {
+            background-color: #FFF5F7;
+            color: #E3002B;
+            font-weight: 600;
+            border-left: 3px solid #E3002B;
+        }
+
+        /* 메인 컨텐츠 */
+        .main-content {
+            flex: 1;
+            padding: 40px 60px;
+            background-color: #fff;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background-color: #E3002B;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-save:hover {
+            background-color: #c7002a;
+        }
+
+        /* 범위 선택 섹션 */
+        .scope-section {
+            margin-bottom: 40px;
+            padding: 24px;
+            border: 2px solid #E3002B;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .scope-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .scope-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .scope-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .scope-icon {
+            font-size: 40px;
+        }
+
+        .scope-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .scope-card {
+            padding: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .scope-card:hover {
+            border-color: #E3002B;
+            box-shadow: 0 2px 8px rgba(227, 0, 43, 0.1);
+        }
+
+        .scope-card.active {
+            border-color: #E3002B;
+            background-color: #FFF5F7;
+            box-shadow: 0 4px 12px rgba(227, 0, 43, 0.15);
+            transform: scale(1.05);
+        }
+
+        .scope-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .scope-card-icon {
+            font-size: 24px;
+        }
+
+        .scope-card-label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .scope-card.active .scope-card-label {
+            color: #E3002B;
+        }
+
+        .scope-card-check {
+            margin-left: auto;
+            color: #E3002B;
+            font-weight: bold;
+        }
+
+        .scope-card-description {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .scope-summary {
+            padding: 16px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .scope-summary-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .scope-summary-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #E3002B;
+        }
+
+        /* 섹션 */
+        .section {
+            margin-bottom: 40px;
+            padding: 24px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .condition-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .condition-row select,
+        .condition-row input {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .condition-row select {
+            min-width: 150px;
+        }
+
+        .condition-row input[type="text"] {
+            flex: 1;
+        }
+
+        .condition-row input[type="number"] {
+            width: 200px;
+        }
+
+        .btn-delete {
+            background-color: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background-color: #efefef;
+        }
+
+        .logic-operator {
+            background-color: white;
+            border: 1px solid #E3002B;
+            color: #E3002B;
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 8px 0;
+            display: inline-block;
+        }
+
+        .btn-add-condition {
+            background-color: white;
+            border: 1px solid #E3002B;
+            color: #E3002B;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .btn-add-condition:hover {
+            background-color: #fff5f7;
+        }
+
+        /* 칩 입력 영역 */
+        .chip-input-container {
+            margin-bottom: 16px;
+        }
+
+        .chip-input-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn-template {
+            font-size: 12px;
+            padding: 6px 12px;
+            background-color: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-template:hover {
+            background-color: #e5e5e5;
+        }
+
+        .chip-input-box {
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #fff;
+            cursor: text;
+        }
+
+        .chip-input-box:focus-within {
+            border-color: #E3002B;
+            box-shadow: 0 0 0 2px rgba(227, 0, 43, 0.1);
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #FFF5F7;
+            border: 1px solid #E3002B;
+            color: #E3002B;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .chip-number {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .chip-arrow {
+            color: #E3002B;
+            font-weight: bold;
+        }
+
+        .chip-remove {
+            margin-left: 4px;
+            cursor: pointer;
+            color: #E3002B;
+            font-weight: bold;
+        }
+
+        .chip-remove:hover {
+            color: #c7002a;
+        }
+
+        .chip-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            padding: 4px;
+        }
+
+        .chip-hint {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .approval-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #666;
+        }
+
+        .label-hint {
+            margin-left: 8px;
+            font-size: 12px;
+            font-weight: normal;
+            color: #999;
+        }
+
+        .link-more {
+            color: #0066CC;
+            text-decoration: none;
+            font-size: 13px;
+            display: inline-block;
+            margin-bottom: 24px;
+        }
+
+        .link-more:hover {
+            text-decoration: underline;
+        }
+
+        /* 추가 옵션 */
+        .checkbox-group {
+            margin: 20px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 16px;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">Neo-Accounting</div>
+            <ul class="sidebar-menu">
+                <li>예산 관리</li>
+                <li>결과 관리</li>
+                <li class="active">결재라인 설정</li>
+                <li>진행 구성</li>
+            </ul>
+        </aside>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <h1>결재라인 커스텀 설정</h1>
+                    <p>결재 프로세스 및 조건을 직접 설정할 수 있습니다.</p>
+                </div>
+                <button class="btn-save">저장하기</button>
+            </div>
+
+            <!-- 범위 선택 섹션 -->
+            <section class="scope-section">
+                <div class="scope-header">
+                    <div>
+                        <div class="scope-title">결재 범위 선택</div>
+                        <div class="scope-subtitle">이 결재 라인이 적용될 범위를 선택하세요</div>
+                    </div>
+                    <div class="scope-icon">💰</div>
+                </div>
+
+                <div class="scope-grid">
+                    <div class="scope-card active">
+                        <div class="scope-card-header">
+                            <span class="scope-card-icon">💰</span>
+                            <span class="scope-card-label">비용</span>
+                            <span class="scope-card-check">✓</span>
+                        </div>
+                        <div class="scope-card-description">
+                            지출, 구매, 예산 사용 등의 비용 관련 결재
+                        </div>
+                    </div>
+
+                    <div class="scope-card">
+                        <div class="scope-card-header">
+                            <span class="scope-card-icon">🏖️</span>
+                            <span class="scope-card-label">휴가</span>
+                        </div>
+                        <div class="scope-card-description">
+                            연차, 반차, 병가 등의 휴가 신청 결재
+                        </div>
+                    </div>
+
+                    <div class="scope-card">
+                        <div class="scope-card-header">
+                            <span class="scope-card-icon">🛒</span>
+                            <span class="scope-card-label">구매</span>
+                        </div>
+                        <div class="scope-card-description">
+                            자산 구매, 계약 체결 등의 구매 관련 결재
+                        </div>
+                    </div>
+
+                    <div class="scope-card">
+                        <div class="scope-card-header">
+                            <span class="scope-card-icon">📝</span>
+                            <span class="scope-card-label">계약</span>
+                        </div>
+                        <div class="scope-card-description">
+                            파트너 계약, 고용 계약 등의 계약 관련 결재
+                        </div>
+                    </div>
+
+                    <div class="scope-card">
+                        <div class="scope-card-header">
+                            <span class="scope-card-icon">👥</span>
+                            <span class="scope-card-label">인사</span>
+                        </div>
+                        <div class="scope-card-description">
+                            채용, 승진, 전보 등의 인사 관련 결재
+                        </div>
+                    </div>
+
+                    <div class="scope-card">
+                        <div class="scope-card-header">
+                            <span class="scope-card-icon">📋</span>
+                            <span class="scope-card-label">기타</span>
+                        </div>
+                        <div class="scope-card-description">
+                            위 항목에 해당하지 않는 기타 결재
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scope-summary">
+                    <div class="scope-summary-label">
+                        <span style="font-weight: 600;">선택된 범위:</span>
+                        <span class="scope-icon" style="font-size: 24px;">💰</span>
+                        <span class="scope-summary-value">비용</span>
+                    </div>
+                    <p style="font-size: 12px; color: #666; margin-top: 8px;">
+                        지출, 구매, 예산 사용 등의 비용 관련 결재
+                    </p>
+                </div>
+            </section>
+
+            <!-- 조건 설정 섹션 -->
+            <section class="section">
+                <h2 class="section-title">조건 설정 (If this happens)</h2>
+                
+                <div class="condition-row">
+                    <select>
+                        <option>금액</option>
+                        <option>부서</option>
+                        <option>프로젝트</option>
+                    </select>
+                    <select>
+                        <option>보다 큰 (>)</option>
+                        <option>보다 작은 (<)</option>
+                        <option>같음 (=)</option>
+                    </select>
+                    <input type="number" value="5000000" placeholder="금액 입력">
+                    <button class="btn-delete">삭제</button>
+                </div>
+
+                <div class="logic-operator">AND</div>
+
+                <div class="condition-row">
+                    <select>
+                        <option>예산항목</option>
+                        <option>부서</option>
+                        <option>프로젝트</option>
+                    </select>
+                    <select>
+                        <option>같음 (=)</option>
+                        <option>포함</option>
+                        <option>제외</option>
+                    </select>
+                    <input type="text" value="게재비" placeholder="값 입력">
+                    <button class="btn-delete">삭제</button>
+                </div>
+
+                <button class="btn-add-condition">+ AND condition</button>
+                <br>
+                <button class="btn-add-condition" style="margin-top: 8px;">+ OR condition</button>
+            </section>
+
+            <!-- 결재 단계 설정 -->
+            <section class="section">
+                <h2 class="section-title">결재 단계 설정 (Then this will happen)</h2>
+                
+                <div style="margin-bottom: 32px;">
+                    <div class="approval-label">
+                        Approval line (승인 라인)
+                        <span class="label-hint">칩 형태로 순서대로 입력하세요</span>
+                    </div>
+                    
+                    <div class="chip-input-container">
+                        <div class="chip-input-header">
+                            <button class="btn-template">📋 빠른 템플릿</button>
+                            <button class="btn-template" style="background-color: #fee; color: #c00; border-color: #faa;">전체 삭제</button>
+                        </div>
+                        
+                        <div class="chip-input-box">
+                            <div class="chips-container">
+                                <div class="chip">
+                                    <span class="chip-number">#1</span>
+                                    <span>본인</span>
+                                    <span class="chip-arrow">→</span>
+                                    <span class="chip-remove">✕</span>
+                                </div>
+                                <div class="chip">
+                                    <span class="chip-number">#2</span>
+                                    <span>상위자</span>
+                                    <span class="chip-arrow">→</span>
+                                    <span class="chip-remove">✕</span>
+                                </div>
+                                <div class="chip">
+                                    <span class="chip-number">#3</span>
+                                    <span>HEAD OF CORP DEV & STRATEGY</span>
+                                    <span class="chip-remove">✕</span>
+                                </div>
+                            </div>
+                            <input type="text" class="chip-input" placeholder="추가 입력...">
+                        </div>
+                        
+                        <div class="chip-hint">
+                            💡 팁: Enter로 추가, Backspace로 삭제, 화살표는 자동으로 추가됩니다
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 32px;">
+                    <div class="approval-label">
+                        Except (제외자)
+                        <span class="label-hint">제외할 승인자를 입력하세요</span>
+                    </div>
+                    
+                    <div class="chip-input-container">
+                        <div class="chip-input-header">
+                            <button class="btn-template">📋 빠른 템플릿</button>
+                        </div>
+                        
+                        <div class="chip-input-box">
+                            <div class="chips-container">
+                                <div class="chip">
+                                    <span class="chip-number">#1</span>
+                                    <span>인턴</span>
+                                    <span class="chip-remove">✕</span>
+                                </div>
+                                <div class="chip">
+                                    <span class="chip-number">#2</span>
+                                    <span>수습</span>
+                                    <span class="chip-remove">✕</span>
+                                </div>
+                            </div>
+                            <input type="text" class="chip-input" placeholder="제외할 승인자를 입력하세요 (예: 인턴, 수습)">
+                        </div>
+                        
+                        <div class="chip-hint">
+                            💡 팁: Enter로 추가, Backspace로 삭제
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 추가 설정 옵션 -->
+            <section class="section">
+                <h2 class="section-title">추가 설정 옵션</h2>
+                
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="skip-memo">
+                        <label for="skip-memo">메모 생략 허용</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="allow-attach" checked>
+                        <label for="allow-attach">API(Memo) 값만 허용</label>
+                    </div>
+                </div>
+
+                <div class="info-text">
+                    • 추가 설명 Bric(team) 형태로 입력하면, TABINTERFACE 및 설정, ANS/DDE 모션 선택 기능<br>
+                    • 설정 방법 및 Except(제외자) 필드로 NDA 및 담당 권한, Audit의 Neo-Accounting/Snowflake 저장<br>
+                    <a href="#" class="link-more">전체 직원 대상 설정</a>
+                </div>
+            </section>
+
+            <button class="btn-save" style="margin-top: 20px;">저장하기</button>
+        </main>
+    </div>
+
+    <script>
+        // 범위 카드 클릭 이벤트
+        document.querySelectorAll('.scope-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.scope-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 저장 버튼
+        document.querySelectorAll('.btn-save').forEach(btn => {
+            btn.addEventListener('click', () => {
+                alert('설정이 저장되었습니다!');
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>결재라인 커스텀 설정 - 경량 페이지</title>
+<style>
+  :root {
+    --primary:#E3002B; --text:#222; --muted:#666; --line:#E9E9E9; --bg:#FFFFFF;
+    --gap-x:16px; --gap-y:24px; --font: 'Noto Sans KR', system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg)}
+  .page{max-width:960px;margin:0 auto;padding:var(--gap-y) var(--gap-x)}
+  .section{padding:0 0 var(--gap-y)}
+  .section+.section{border-top:1px solid var(--line);padding-top:var(--gap-y)}
+  .section h2{font-size:16px;font-weight:700;margin:0 0 12px}
+  .row{display:flex;gap:8px;align-items:center}
+  .col{flex:1}
+  .btn{appearance:none;border:1px solid var(--primary);background:var(--primary);color:#fff;padding:6px 12px;font-weight:600;cursor:pointer}
+  .btn.text{background:#fff;color:var(--primary)}
+  .btn.small{padding:4px 8px;font-weight:600}
+  .btnline{display:flex;gap:6px}
+  select,input,textarea{width:100%;padding:8px;border:1px solid #DADADA;background:#fff}
+  textarea{min-height:84px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{padding:8px 12px;border:1px solid #DADADA;background:#fff;cursor:pointer}
+  .tab.active{border-color:var(--primary);color:#fff;background:var(--primary)}
+  .desc{margin-top:6px;color:var(--muted)}
+  .chips{min-height:48px;border:1px solid #DADADA;padding:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary);color:var(--primary);padding:4px 8px}
+  .chip .seq{color:#999;font-size:12px}
+  .chip .del{cursor:pointer}
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .right{margin-left:auto}
+  .checkbox{display:flex;align-items:center;gap:6px}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="page" role="main">
+    <div class="section" id="section-scope">
+      <h2>결재 범위 선택</h2>
+      <div class="tabs" id="scopeTabs">
+        <button type="button" class="tab active" data-scope="비용">비용</button>
+        <button type="button" class="tab" data-scope="평가">평가</button>
+        <button type="button" class="tab" data-scope="인사">인사</button>
+        <button type="button" class="tab" data-scope="계약">계약</button>
+        <button type="button" class="tab" data-scope="기타">기타</button>
+      </div>
+      <div class="desc" id="scopeDesc" aria-live="polite">지출/예산 사용 등 비용 관련 결재</div>
+    </div>
+
+    <div class="section" id="section-condition">
+      <h2>조건 설정 (If this happens)</h2>
+      <div id="conditions"></div>
+      <div class="controls">
+        <div class="btnline right">
+          <button type="button" class="btn small text" id="addAnd">+ AND</button>
+          <button type="button" class="btn small text" id="addOr">+ OR</button>
+          <button type="button" class="btn small" id="addRow">+ 조건 추가</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="section-approval">
+      <h2>결재 단계 설정 (Then this will happen)</h2>
+      <div class="row" style="margin:8px 0 6px"><div class="col muted">Require approval by</div></div>
+      <div class="chips" id="chips-approver" aria-label="승인 라인 칩 입력"></div>
+      <div class="controls">
+        <input id="input-approver" placeholder="승인자 입력 후 Enter (예: 본인, 상위자, 팀장)" />
+        <div class="btnline right">
+          <button type="button" class="btn small text" id="tmpl-basic">기본</button>
+          <button type="button" class="btn small text" id="clear-approver">전체 삭제</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin:16px 0 6px"><div class="col muted">Except (제외자)</div></div>
+      <div class="chips" id="chips-except" aria-label="제외자 칩 입력"></div>
+      <div class="controls">
+        <input id="input-except" placeholder="제외자 입력 후 Enter (예: NDA, 법무팀)" />
+        <div class="btnline right">
+          <button type="button" class="btn small text" id="clear-except">전체 삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="section-options">
+      <h2>추가 옵션</h2>
+      <div style="margin-top:8px">
+        <label class="checkbox"><input type="checkbox" id="opt-memo" /> 메모 입력 필수</label>
+        <label class="checkbox" style="margin-top:8px"><input type="checkbox" id="opt-audit" /> 감사(Audit) 자동 트리거</label>
+      </div>
+    </div>
+
+    <div class="section" style="padding-bottom:0">
+      <button type="button" class="btn" id="btn-save">저장하기 (동작 없음 / 폼 확인용)</button>
+    </div>
+  </div>
+
+<script>
+// ---- Scope Tabs ----
+const scopeMap = { '비용':'지출/예산 사용 등 비용 관련 결재', '평가':'성과/업적 평가 관련 결재', '인사':'채용/발령/승진 등 인사 결재', '계약':'계약 체결/검토 결재', '기타':'기타 분류에 해당하는 결재'};
+const scopeTabs = document.getElementById('scopeTabs');
+const scopeDesc = document.getElementById('scopeDesc');
+scopeTabs.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab'); if(!btn) return;
+  scopeTabs.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  scopeDesc.textContent = scopeMap[btn.dataset.scope] || '';
+});
+
+// ---- Conditions (row-based) ----
+const fields = ['금액','예산유형','부서','프로젝트'];
+const numOps = [{v:'>',t:'보다 큼'},{v:'=',t:'같음'},{v:'<',t:'보다 작음'}];
+const strOps = [{v:'=',t:'같음'},{v:'includes',t:'포함'},{v:'excludes',t:'제외'}];
+let groups = [ {type:'AND', rows:[{field:'금액', op:'>', value:'5000000', kind:'num'}]} ];
+const wrap = document.getElementById('conditions');
+
+function renderConditions(){
+  wrap.innerHTML = '';
+  groups.forEach((g, gi)=>{
+    g.rows.forEach((r, ri)=>{
+      const row = document.createElement('div');
+      row.className = 'row';
+      // field
+      const selField = document.createElement('select');
+      fields.forEach(f=>{const o=document.createElement('option');o.textContent=f; o.value=f; selField.appendChild(o);});
+      selField.value = r.field;
+      selField.onchange = ()=>{ r.field = selField.value; r.kind = (r.field==='금액')?'num':'str'; r.op = (r.kind==='num'?'>':'='); renderConditions(); };
+      // operator
+      const selOp = document.createElement('select');
+      const ops = r.kind==='num'?numOps:strOps;
+      ops.forEach(o=>{const op=document.createElement('option');op.textContent=o.t; op.value=o.v; selOp.appendChild(op)});
+      selOp.value = r.op;
+      selOp.onchange = ()=>{ r.op = selOp.value; };
+      // value
+      const input = document.createElement('input');
+      input.type = (r.kind==='num')?'number':'text';
+      input.value = r.value;
+      input.placeholder = (r.kind==='num')?'숫자 입력':'값 입력';
+      input.oninput = ()=>{ r.value = input.value; };
+      // row container
+      const col1 = document.createElement('div'); col1.className='col'; col1.appendChild(selField);
+      const col2 = document.createElement('div'); col2.style.width='160px'; col2.appendChild(selOp);
+      const col3 = document.createElement('div'); col3.className='col'; col3.appendChild(input);
+      const del = document.createElement('button'); del.className='btn small text'; del.textContent='삭제'; del.onclick=()=>{ g.rows.splice(ri,1); if(!g.rows.length && groups.length>1){groups.splice(gi,1);} renderConditions(); };
+      row.append(col1,col2,col3,del);
+      wrap.appendChild(row);
+      // operator label between rows in same group
+      if(ri < g.rows.length-1){ const lab=document.createElement('div'); lab.className='muted'; lab.style.margin='4px 0 8px'; lab.textContent='AND'; wrap.appendChild(lab); }
+    });
+    if(gi < groups.length-1){ const lab=document.createElement('div'); lab.className='muted'; lab.style.margin='8px 0'; lab.textContent='OR'; wrap.appendChild(lab); }
+  });
+}
+renderConditions();
+
+document.getElementById('addRow').onclick = ()=>{ groups[groups.length-1].rows.push({field:'금액',op:'>',value:'0',kind:'num'}); renderConditions(); };
+document.getElementById('addAnd').onclick = ()=>{ groups[groups.length-1].rows.push({field:'금액',op:'>',value:'0',kind:'num'}); renderConditions(); };
+document.getElementById('addOr').onclick = ()=>{ groups.push({type:'OR', rows:[{field:'금액',op:'>',value:'0',kind:'num'}]}); renderConditions(); };
+
+// ---- Chips (approval & except) ----
+function chipArea(ids){
+  const box = document.getElementById(ids.box); const input = document.getElementById(ids.input);
+  function render(){ box.innerHTML=''; ids.list.forEach((txt,i)=>{ const c=document.createElement('span'); c.className='chip'; c.innerHTML=`<span class="seq">#${i+1}</span><span>${txt}</span>${ids.arrow && i<ids.list.length-1?'<span>→</span>':''}<span class="del" data-i="${i}">✕</span>`; box.appendChild(c); }); }
+  box.addEventListener('click',(e)=>{ const b=e.target.closest('.del'); if(!b) return; ids.list.splice(parseInt(b.dataset.i),1); render(); });
+  input.addEventListener('keydown',(e)=>{ if(e.key==='Enter'&&input.value.trim()){ ids.list.push(input.value.trim()); input.value=''; render(); }});
+  render();
+  return {render,clear(){ids.list.length=0; render();}};
+}
+const approver = chipArea({box:'chips-approver', input:'input-approver', list:['본인','상위자','팀장'], arrow:true});
+const except = chipArea({box:'chips-except', input:'input-except', list:[], arrow:false});
+
+document.getElementById('clear-approver').onclick = ()=> approver.clear();
+document.getElementById('clear-except').onclick = ()=> except.clear();
+document.getElementById('tmpl-basic').onclick = ()=>{ approver.clear(); ['본인','상위자','팀장','본부장'].forEach(v=>{ document.getElementById('input-approver').value=v; const evt=new KeyboardEvent('keydown',{key:'Enter'}); document.getElementById('input-approver').dispatchEvent(evt); }); };
+
+// ---- Save (no backend) ----
+document.getElementById('btn-save').onclick = ()=>{
+  alert('폼 구성 확인 완료\n(이 페이지는 임베드용 경량 UI로 저장 동작은 없습니다)');
+};
+</script>
+</body>
+</html>
