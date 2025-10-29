@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Neo-Accounting - 결재라인 커스텀 설정
 
 React + TypeScript + Tailwind CSS로 구현한 결재라인 커스텀 설정 애플리케이션입니다.
@@ -270,3 +271,7 @@ MIT License
 
 프로젝트에 대한 문의사항이 있으시면 이슈를 등록해주세요.
 
+=======
+# KH1029
+품의
+>>>>>>> 3498662f9a163f9947dd69b84e43e6e7c3faa78e
